@@ -284,8 +284,10 @@ xcodebuild test \
 ```
 
 Use a simulator installed in your Xcode if its device name or OS differs. The
-GitHub Actions workflow uses Xcode 16.4 on macOS 15. Regression tests inject a
-search client and do not make network requests. They cover nullable descriptions,
+GitHub Actions workflow uses Xcode 16.4 on macOS 15. It selects an available
+simulator for that Xcode's SDK, creates an iPhone device when needed, and downloads
+the matching runtime only if it is missing. Regression tests inject a search
+client and do not make network requests. They cover nullable descriptions,
 same-page retry, preserving loaded results, empty-page termination, overlapping
 scroll events, main-thread delivery, view dismissal, and HTTP response validation.
 

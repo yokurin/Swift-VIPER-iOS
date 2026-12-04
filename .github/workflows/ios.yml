@@ -15,18 +15,21 @@ concurrency:
 jobs:
   test:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Prepare iOS Simulator
+        run: bash Scripts/prepare-ios-simulator.sh
       - name: Run regression tests
         run: |
           xcodebuild test \
             -project SwiftVIPER.xcodeproj \
             -scheme SwiftVIPER \
-            -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_UDID" \
             -parallel-testing-enabled NO \
             CODE_SIGNING_ALLOWED=NO

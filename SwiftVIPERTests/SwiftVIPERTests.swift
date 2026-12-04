@@ -94,12 +94,16 @@ final class SwiftVIPERTests: XCTestCase {
     func testCompletionAfterViewIsReleasedDoesNotCrash() {
         let api = SearchStub()
         let interactor = ListInteractor(api: api)
-        var view: ViewSpy? = ViewSpy()
-        weak var releasedView = view
         let entities = ListEntities(entryEntity: ListEntryEntity(language: "Swift"))
-        let presenter = ListPresenter(entities: entities, view: view!,
-                                      dependencies: (interactor, ListRouterOutput(view!)))
-        view = nil
+        weak var releasedView: ViewSpy?
+        let presenter: ListPresenter = autoreleasepool {
+            let view = ViewSpy()
+            releasedView = view
+            return ListPresenter(entities: entities, view: view,
+                                 dependencies: (interactor, ListRouterOutput(view)))
+        }
+        // UIKit may autorelease the controller during initialization. Drain that
+        // pool before verifying that the presenter and router do not retain it.
         XCTAssertNil(releasedView)
         presenter.onSuccessSearch(res: SearchRepositoriesResponse(items: [repository]))
         presenter.onErrorSearch(error: URLError(.cancelled))

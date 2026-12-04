@@ -12,7 +12,8 @@ public enum ApiError: Int, Error {
     case recieveNilResponse = 0,
     recieveErrorHttpStatus,
     recieveNilBody,
-    failedParse
+    failedParse,
+    recieveNonHttpResponse
 }
 
 public enum HttpMethod: String {
@@ -76,7 +77,9 @@ open class ApiTask: ApiProtocol {
             return createError(.recieveNilResponse, nil)
         }
 
-        let httpResponse = notNilResponse as! HTTPURLResponse
+        guard let httpResponse = notNilResponse as? HTTPURLResponse else {
+            return createError(.recieveNonHttpResponse, nil)
+        }
         guard (200..<300) ~= httpResponse.statusCode else {
             return createError(.recieveErrorHttpStatus, ["statusCode": httpResponse.statusCode])
         }

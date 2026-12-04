@@ -12,6 +12,7 @@ protocol ListViewInputs: AnyObject {
     func configure(entities: ListEntities)
     func reloadTableView(tableViewDataSource: ListTableViewDataSource)
     func indicatorView(animate: Bool)
+    func showSearchError(_ error: Error)
 }
 
 protocol ListViewOutputs: AnyObject {
@@ -64,6 +65,18 @@ extension ListViewController: ListViewInputs {
             self?.tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: animate ? 50 : 0, right: 0)
             _ = animate ? self?.indicatorView.startAnimating() : self?.indicatorView.stopAnimating()
         }
+    }
+
+    func showSearchError(_ error: Error) {
+        guard presentedViewController == nil else { return }
+        let alert = UIAlertController(title: "Unable to load repositories",
+                                      message: error.localizedDescription,
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Retry", style: .default) { [weak self] _ in
+            self?.presenter?.onReachBottom()
+        })
+        present(alert, animated: true)
     }
 }
 

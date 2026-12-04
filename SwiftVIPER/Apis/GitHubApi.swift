@@ -8,7 +8,13 @@
 
 import Foundation
 
-struct GitHubApi {
+protocol GitHubSearching {
+    func search(with request: GitHubApi.SearchLanguageRequest,
+                onSuccess: @escaping (SearchRepositoriesResponse) -> Void,
+                onError: @escaping (Error) -> Void)
+}
+
+struct GitHubApi: GitHubSearching {
     private static var baseUrl = "https://api.github.com"
 
     struct SearchLanguageRequest: Request {

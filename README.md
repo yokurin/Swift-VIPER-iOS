@@ -4,7 +4,7 @@ SwiftVIPER is an sample iOS App written in Swift using the [VIPER](https://chees
 Also SwiftVIPER is not a strict [VIPER](https://cheesecakelabs.com/blog/ios-project-architecture-using-viper/) architecture.   
 Part of the project is a unique way.
 
-[![Language](https://img.shields.io/badge/language-Swift%204.2-orange.svg)](https://swift.org)
+[![Language](https://img.shields.io/badge/language-Swift%205-orange.svg)](https://swift.org)
 
 ## Sample App
 
@@ -21,7 +21,12 @@ Part of the project is a unique way.
 
 2. Open `SwiftVIPER.xcodeproj` in Xcode. 
 
-3. Run
+3. Select the shared `SwiftVIPER` scheme and an iOS simulator, then run.
+
+The sample calls GitHub's public repository search API without authentication.
+GitHub rate limits still apply. Failed requests show a Retry action and retry the
+same page; existing results stay visible. Repositories without descriptions are
+supported, and pagination stops after an empty response.
 
 ## Description
   
@@ -266,9 +271,25 @@ final class RouterOutput: Routerable {
 
 ```
 
-### Unit Test 
+### Unit tests
 
-WIP ... 
+Select the `SwiftVIPER` scheme and choose **Product > Test**, or run:
+
+```sh
+xcodebuild test \
+  -project SwiftVIPER.xcodeproj \
+  -scheme SwiftVIPER \
+  -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+Use a simulator installed in your Xcode if its device name or OS differs. The
+GitHub Actions workflow uses Xcode 16.4 on macOS 15. It selects an available
+simulator for that Xcode's SDK, creates an iPhone device when needed, and downloads
+the matching runtime only if it is missing. Regression tests inject a search
+client and do not make network requests. They cover nullable descriptions,
+same-page retry, preserving loaded results, empty-page termination, overlapping
+scroll events, main-thread delivery, view dismissal, and HTTP response validation.
 
 ### Xcode Template ( xctemplate )
 
@@ -276,8 +297,9 @@ WIP ...
 
 ## Requirements
 
-- Xcode 10.0+
-- Swift 4.2+
+- Xcode 16.4 for the documented CI configuration
+- Swift 5 language mode
+- iOS 12.0+
 
 ## Installation
 

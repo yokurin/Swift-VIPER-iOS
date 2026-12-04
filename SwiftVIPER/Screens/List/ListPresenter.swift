@@ -17,7 +17,7 @@ typealias ListPresenterDependencies = (
 final class ListPresenter: Presenterable {
 
     internal var entities: ListEntities
-    private weak var view: ListViewInputs!
+    private weak var view: ListViewInputs?
     let dependencies: ListPresenterDependencies
 
     init(entities: ListEntities,
@@ -33,9 +33,8 @@ final class ListPresenter: Presenterable {
 
 extension ListPresenter: ListViewOutputs {
     func viewDidLoad() {
-        view.configure(entities: entities)
-        entities.searchApiState.isFetching = true
-        dependencies.interactor.fetchSearch(language: entities.entryEntity.language, page: entities.searchApiState.pageCount)
+        view?.configure(entities: entities)
+        onReachBottom()
     }
 
     func onCloseButtonTapped() {
@@ -43,24 +42,29 @@ extension ListPresenter: ListViewOutputs {
     }
 
     func onReachBottom() {
-        guard !entities.searchApiState.isFetching else { return }
+        guard !entities.searchApiState.isFetching,
+            entities.searchApiState.hasMorePages else { return }
         entities.searchApiState.isFetching = true
+        view?.indicatorView(animate: true)
         dependencies.interactor.fetchSearch(language: entities.entryEntity.language, page: entities.searchApiState.pageCount)
-        view.indicatorView(animate: true)
     }
 }
 
 extension ListPresenter: ListInteractorOutputs {
     func onSuccessSearch(res: SearchRepositoriesResponse) {
         entities.searchApiState.isFetching = false
+        entities.searchApiState.hasMorePages = !res.items.isEmpty
         entities.searchApiState.pageCount += 1
         entities.gitHubRepositories += res.items
-        view.reloadTableView(tableViewDataSource: ListTableViewDataSource(entities: entities, presenter: self))
-        view.indicatorView(animate: false)
+        view?.reloadTableView(tableViewDataSource: ListTableViewDataSource(entities: entities, presenter: self))
+        view?.indicatorView(animate: false)
     }
 
     func onErrorSearch(error: Error) {
-        view.indicatorView(animate: false)
+        // Do not advance the page on failure: retry must request the same page.
+        entities.searchApiState.isFetching = false
+        view?.indicatorView(animate: false)
+        view?.showSearchError(error)
     }
 }
 

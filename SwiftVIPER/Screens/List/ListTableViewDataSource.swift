@@ -32,7 +32,7 @@ final class ListTableViewDataSource: TableViewItemDataSource {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "subtitle")
         cell.textLabel?.text = "\(repo.fullName)"
         cell.detailTextLabel?.textColor = UIColor.lightGray
-        cell.detailTextLabel?.text = "\(repo.description)"
+        cell.detailTextLabel?.text = repo.description ?? ""
         return cell
     }
 

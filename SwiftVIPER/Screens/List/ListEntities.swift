@@ -20,6 +20,7 @@ final class ListEntities {
     class SearchApiState {
         var pageCount = 1
         var isFetching = false
+        var hasMorePages = true
     }
 
     var searchApiState = SearchApiState()

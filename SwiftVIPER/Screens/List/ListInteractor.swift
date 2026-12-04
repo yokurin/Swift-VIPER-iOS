@@ -16,15 +16,24 @@ protocol ListInteractorOutputs: AnyObject {
 final class ListInteractor: Interactorable {
 
     weak var presenter: ListInteractorOutputs?
+    private let api: GitHubSearching
+
+    init(api: GitHubSearching = GitHubApi()) {
+        self.api = api
+    }
 
     func fetchSearch(language: String, page: Int) {
         let request = GitHubApi.SearchLanguageRequest(language: language, page: page)
-        GitHubApi().search(with: request, onSuccess: { [weak self] res in
-            self?.presenter?.onSuccessSearch(res: res)
-            //print(res)
+        api.search(with: request, onSuccess: { [weak self] res in
+            // URLSession completes on a background queue. Keep presenter state and
+            // the table's data source on the same queue as UIKit callbacks.
+            DispatchQueue.main.async { [weak self] in
+                self?.presenter?.onSuccessSearch(res: res)
+            }
         }) { [weak self] error in
-            self?.presenter?.onErrorSearch(error: error)
-            //print(error)
+            DispatchQueue.main.async { [weak self] in
+                self?.presenter?.onErrorSearch(error: error)
+            }
         }
     }
 }

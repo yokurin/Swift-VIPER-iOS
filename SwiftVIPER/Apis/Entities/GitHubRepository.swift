@@ -11,7 +11,7 @@ import Foundation
 struct GitHubRepository: Codable {
     let id: Int
     let fullName: String
-    let description: String
+    let description: String?
     let stargazersCount: Int
     let url: String
 
